@@ -1,0 +1,57 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: exchange-rate-proxy
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      compression-type: gzip
+
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# ============================================
+# Configuration applicative
+# ============================================
+app:
+  exchange:
+    api-url: https://api.exchangerate-api.com/v4/latest
+    api-timeout-seconds: 10
+    base-currencies: USD,EUR,GBP,JPY,CHF
+    target-currencies: USD,EUR,GBP,JPY,CHF,CAD,AUD,CNY,INR,BRL
+    fetch-interval-ms: 30000
+
+  kafka:
+    topics:
+      rates: exchange-rates
+      alerts: exchange-alerts
+    consumer-groups:
+      es-indexer: elasticsearch-indexer-group
+      alert-detector: alert-detector-group
+
+  elasticsearch:
+    rates-index: exchange-rates
+    alerts-index: exchange-alerts
+
+  alert:
+    threshold-percent: 2.0
+    high-severity-percent: 5.0
